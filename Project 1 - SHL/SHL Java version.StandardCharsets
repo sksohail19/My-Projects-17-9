@@ -1,0 +1,318 @@
+import java.nio.charset.StandardCharsets;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Scanner;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.util.Base64;
+
+public class EncryptionDecryptionProcess {
+    private static final Map<String, String> S_BOX = new HashMap<>();
+    private static final Map<String, String> INV_S_BOX = new HashMap<>();
+
+    static {
+        S_BOX.put("0000", "0101");
+        S_BOX.put("0001", "0111");
+        S_BOX.put("0010", "1101");
+        S_BOX.put("0011", "1001");
+        S_BOX.put("0100", "1011");
+        S_BOX.put("0101", "1110");
+        S_BOX.put("0110", "1100");
+        S_BOX.put("0111", "1010");
+        S_BOX.put("1000", "1111");
+        S_BOX.put("1001", "0010");
+        S_BOX.put("1010", "0100");
+        S_BOX.put("1011", "0001");
+        S_BOX.put("1100", "1000");
+        S_BOX.put("1101", "0000");
+        S_BOX.put("1110", "0110");
+        S_BOX.put("1111", "0011");
+
+        INV_S_BOX.put("0000", "1101");
+        INV_S_BOX.put("0001", "1011");
+        INV_S_BOX.put("0010", "1001");
+        INV_S_BOX.put("0011", "1111");
+        INV_S_BOX.put("0100", "1010");
+        INV_S_BOX.put("0101", "0000");
+        INV_S_BOX.put("0110", "1110");
+        INV_S_BOX.put("0111", "0001");
+        INV_S_BOX.put("1000", "1100");
+        INV_S_BOX.put("1001", "0011");
+        INV_S_BOX.put("1010", "0111");
+        INV_S_BOX.put("1011", "0100");
+        INV_S_BOX.put("1100", "0110");
+        INV_S_BOX.put("1101", "0010");
+        INV_S_BOX.put("1110", "0101");
+        INV_S_BOX.put("1111", "1000");
+    }
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("What operation would you like to perform\n 1. Encryption\n 2. Decryption\n 3. Quit");
+        String choice = scanner.nextLine();
+        while (!choice.equals("3")) {
+            if (choice.equals("1")) {
+                new EncryptionProcess();
+            } else if (choice.equals("2")) {
+                new DecryptionProcess();
+            }
+            System.out.println("What operation would you like to perform\n 1. Encryption\n 2. Decryption\n 3. Quit");
+            choice = scanner.nextLine();
+        }
+    }
+
+    static class EncryptionProcess {
+        EncryptionProcess() {
+            Scanner scanner = new Scanner(System.in);
+            System.out.println("Enter your text: ");
+            String text = scanner.nextLine();
+            System.out.println("Enter your secret message: ");
+            String IK = scanner.nextLine();
+            System.out.println("Enter your salt message: ");
+            String salt = scanner.nextLine();
+
+            int L = 16; // 128-bit key length
+            String info = "OutputKey_";
+
+            String binaryStr = textToBinary(text);
+            byte[] PRK = HKDF_Extract(IK, salt);
+            byte[][] outputKeys = HKDF_Expand(PRK, info, L, 7); // Generating 7 keys
+            int k = 0;
+            StringBuilder string = new StringBuilder();
+
+            while (k < binaryStr.length()) {
+                int[][] mat = new int[16][8];
+                for (int i = 0; i < 16; i++) {
+                    for (int j = 0; j < 8; j++) {
+                        if (k < binaryStr.length()) {
+                            mat[i][j] = Character.getNumericValue(binaryStr.charAt(k));
+                            k++;
+                        }
+                    }
+                }
+
+                int[][] transposedMatrix = transposeMatrix(mat);
+
+                for (int i = 0; i < 7; i++) {
+                    transposedMatrix = permutationMatrix(transposedMatrix);
+                    transposedMatrix = substitutionMatrix(transposedMatrix, S_BOX);
+                    transposedMatrix = transformationMatrix(transposedMatrix);
+                    transposedMatrix = functionBox(transposedMatrix, outputKeys[i]);
+                    transposedMatrix = permutationMatrix(transposedMatrix);
+                }
+
+                for (int i = 0; i < 8; i++) {
+                    for (int j = 0; j < 16; j++) {
+                        string.append(transposedMatrix[i][j]);
+                    }
+                }
+            }
+
+            System.out.println(binaryToText(string.toString()));
+        }
+    }
+
+    static class DecryptionProcess {
+        DecryptionProcess() {
+            Scanner scanner = new Scanner(System.in);
+            System.out.println("Enter your ciphertext: ");
+            String text = scanner.nextLine();
+            System.out.println("Enter your secret message: ");
+            String IK = scanner.nextLine();
+            System.out.println("Enter your salt message: ");
+            String salt = scanner.nextLine();
+
+            int L = 16; // 128-bit key length
+            String info = "OutputKey_";
+
+            byte[] PRK = HKDF_Extract(IK, salt);
+            byte[][] outputKeys = HKDF_Expand(PRK, info, L, 7); // Generating 7 keys
+
+            String binaryStr = textToBinary(text);
+            int k = 0;
+            StringBuilder string = new StringBuilder();
+
+            while (k < binaryStr.length()) {
+                int[][] transposedMatrix = new int[8][16];
+                for (int i = 0; i < 8; i++) {
+                    for (int j = 0; j < 16; j++) {
+                        if (k < binaryStr.length()) {
+                            transposedMatrix[i][j] = Character.getNumericValue(binaryStr.charAt(k));
+                            k++;
+                        }
+                    }
+                }
+
+                for (int i = 6; i >= 0; i--) {
+                    transposedMatrix = permutationMatrix(transposedMatrix);
+                    transposedMatrix = functionBox(transposedMatrix, outputKeys[i]);
+                    transposedMatrix = transformationMatrix(transposedMatrix);
+                    transposedMatrix = substitutionMatrix(transposedMatrix, INV_S_BOX);
+                    transposedMatrix = permutationMatrix(transposedMatrix);
+                }
+
+                for (int i = 0; i < 16; i++) {
+                    for (int j = 0; j < 8; j++) {
+                        string.append(transposedMatrix[j][i]);
+                    }
+                }
+            }
+
+            System.out.println("Plaintext: ");
+            System.out.println(binaryToText(string.toString()));
+        }
+    }
+
+    private static byte[] HKDF_Extract(String IK, String salt) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(salt.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            return mac.doFinal(IK.getBytes(StandardCharsets.UTF_8));
+        } catch (NoSuchAlgorithmException | InvalidKeyException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static byte[][] HKDF_Expand(byte[] PRK, String info, int L, int numKeys) {
+        byte[][] outputKeys = new byte[numKeys][L];
+        byte[] T = new byte[0];
+
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(PRK, "HmacSHA256"));
+            for (int i = 0; i < numKeys; i++) {
+                mac.update(T);
+                mac.update(info.getBytes(StandardCharsets.UTF_8));
+                mac.update((byte) (i + 1));
+                T = mac.doFinal();
+                System.arraycopy(T, 0, outputKeys[i], 0, L);
+            }
+        } catch (NoSuchAlgorithmException | InvalidKeyException e) {
+            throw new RuntimeException(e);
+        }
+
+        return outputKeys;
+    }
+
+    private static int[][] permutationMatrix(int[][] matrix) {
+        matrix = shiftUp(matrix);
+        matrix = shiftRight(matrix);
+        matrix = shiftUp(matrix);
+        return matrix;
+    }
+
+    private static int[][] substitutionMatrix(int[][] matrix, Map<String, String> sBox) {
+        for (int i = 0; i < 16; i++) {
+            StringBuilder string = new StringBuilder();
+            for (int j = 0; j < 4; j++) {
+                string.append(matrix[j][i]);
+            }
+            String substitution = sBox.get(string.toString());
+            for (int j = 0; j < 4; j++) {
+                matrix[j][i] = Character.getNumericValue(substitution.charAt(j));
+            }
+            string.setLength(0);
+            for (int j = 4; j < 8; j++) {
+                string.append(matrix[j][i]);
+            }
+            substitution = sBox.get(string.toString());
+            for (int j = 0; j < 4; j++) {
+                matrix[j + 4][i] = Character.getNumericValue(substitution.charAt(j));
+            }
+        }
+        return matrix;
+    }
+
+    private static int[][] transformationMatrix(int[][] matrix) {
+        for (int i = 0; i < matrix.length; i++) {
+            for (int j = 0; j < matrix[i].length; j++) {
+                matrix[i][j] = 1 - matrix[i][j];
+            }
+        }
+        return matrix;
+    }
+
+    private static int[][] functionBox(int[][] matrix, byte[] outputKey) {
+        matrix = transformationMatrix(matrix);
+        String keyBinaryStr = bytesToBinary(outputKey);
+        int[][] keyMatrix = binaryToMatrix(keyBinaryStr, matrix.length, matrix[0].length);
+        matrix = xorMatrices(keyMatrix, matrix);
+        return matrix;
+    }
+
+    private static String textToBinary(String text) {
+        StringBuilder binary = new StringBuilder();
+        for (char c : text.toCharArray()) {
+            binary.append(String.format("%8s", Integer.toBinaryString(c)).replaceAll(" ", "0"));
+        }
+        return binary.toString();
+    }
+
+    private static String binaryToText(String binary) {
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < binary.length(); i += 8) {
+            text.append((char) Integer.parseInt(binary.substring(i, i + 8), 2));
+        }
+        return text.toString();
+    }
+
+    private static int[][] shiftUp(int[][] matrix) {
+        int[] firstRow = matrix[0];
+        System.arraycopy(matrix, 1, matrix, 0, matrix.length - 1);
+        matrix[matrix.length - 1] = firstRow;
+        return matrix;
+    }
+
+    private static int[][] shiftRight(int[][] matrix) {
+        for (int i = 0; i < matrix.length; i++) {
+            int lastElement = matrix[i][matrix[i].length - 1];
+            System.arraycopy(matrix[i], 0, matrix[i], 1, matrix[i].length - 1);
+            matrix[i][0] = lastElement;
+        }
+        return matrix;
+    }
+
+    private static int[][] transposeMatrix(int[][] matrix) {
+        int[][] transposed = new int[matrix[0].length][matrix.length];
+        for (int i = 0; i < matrix.length; i++) {
+            for (int j = 0; j < matrix[i].length; j++) {
+                transposed[j][i] = matrix[i][j];
+            }
+        }
+        return transposed;
+    }
+
+    private static String bytesToBinary(byte[] bytes) {
+        StringBuilder binary = new StringBuilder();
+        for (byte b : bytes) {
+            binary.append(String.format("%8s", Integer.toBinaryString(b & 0xFF)).replaceAll(" ", "0"));
+        }
+        return binary.toString();
+    }
+
+    private static int[][] binaryToMatrix(String binary, int rows, int cols) {
+        int[][] matrix = new int[rows][cols];
+        int index = 0;
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                if (index < binary.length()) {
+                    matrix[i][j] = Character.getNumericValue(binary.charAt(index));
+                    index++;
+                }
+            }
+        }
+        return matrix;
+    }
+
+    private static int[][] xorMatrices(int[][] matrix1, int[][] matrix2) {
+        int[][] result = new int[matrix1.length][matrix1[0].length];
+        for (int i = 0; i < matrix1.length; i++) {
+            for (int j = 0; j < matrix1[i].length; j++) {
+                result[i][j] = matrix1[i][j] ^ matrix2[i][j];
+            }
+        }
+        return result;
+    }
+}

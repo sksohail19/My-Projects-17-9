@@ -1,0 +1,10 @@
+{
+    "name" : "React.js",
+    "description" : "A JavaScript library for building user interfaces.",
+    "features" : [
+      "Component-based architecture",
+      "Virtual DOM",
+      "Hooks for state management",
+      "Unidirectional data flow"
+    ]
+  }

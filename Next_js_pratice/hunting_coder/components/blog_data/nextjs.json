@@ -1,0 +1,10 @@
+{
+    "name": "Next.js",
+    "description" : "A React framework for server-side rendering and static site generation.",
+    "features" : [
+      "File-based routing",
+      "API routes",
+      "Static site generation (SSG)",
+      "Server-side rendering (SSR)"
+    ]
+}

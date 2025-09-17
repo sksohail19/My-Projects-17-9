@@ -1,0 +1,56 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+    width: 100%;
+}
+
+#page1 {
+    width: 100%;
+    height: 100%;
+    background-color: skyblue;
+}
+
+#page2 {
+    width: 100%;
+    height: 100%;
+    background-color: rgb(42, 143, 184);
+}
+
+
+#page3 {
+    width: 100%;
+    height: 100%;
+    background-color: rgb(89, 216, 210);
+}
+
+#move {
+    display: flex;
+    background-color: yellow;  
+    overflow: hidden; 
+}
+
+#marque {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 3vw;
+    padding: 1.5vw;
+    transform: translateX(-100%)
+}
+
+#marque h1 {
+    font-size: 70px;
+}
+
+
+
+#marque img {
+    width: 50px;
+    height: 50px;
+}

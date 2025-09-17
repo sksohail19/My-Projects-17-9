@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHL Application</title>
+    <link rel="stylesheet" href="style.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <script src="EncryptionProcess.js" async></script>
+</head>
+<body>
+    <header class="intro">
+        <p>A Secure Homomorphic Lightweight Cryptographic Application</p>
+    </header>
+
+    <nav class="navbar">
+        <a href="#about">About</a>
+        <a href="#service">Services</a>
+        <a href="#contact">Contact</a>
+    </nav>
+
+    <section class="about" id="about">
+        <h2>About</h2>
+        <p>
+            SHL is a secure homomorphic lightweight cryptographic application that allows users to perform secure computations on encrypted data. The application is designed to be lightweight and easy to use, making it ideal for users who need to perform secure computations on the go.
+        </p>
+    </section>
+
+    <section class="service" id="service">
+        <h2>Our Services</h2>
+        <article class="container">
+            <form class="data-form">
+                <input type="text" id="message" placeholder="Your Message" required>
+                <input type="password" id="password" placeholder="Your Secret Key" required>
+                <input type="text" id="salt" placeholder="Salt" required>
+                <button onclick="encryptdata()">Encryption</button>
+                <button onclick="decryptdata()">Decryption</button>
+            </form>
+        </article>
+        <div class="encryptioncontainer"></div>
+        <div class="decryptioncontainer"></div>
+    </section>
+
+    <section class="contact" id="contact">
+        <p>&copy; 2025 Sohail Shaik</p>
+        <div class="media-links">
+            <a href="https://www.linkedin.com/in/sohail-shaik-05a053235/" class="media-link">
+                <i class='bx bxl-linkedin'></i>
+            </a>
+            <a href="https://github.com/sksohail19" class="media-link">
+                <i class='bx bxl-github'></i>
+            </a>
+            <a href="mailto:shaiksohail0726@gmail.com" class="media-link">
+                <i class='bx bx-envelope'></i>
+            </a>
+        </div>
+    </section>
+
+    <script>
+
+        function encryptData() {
+            let message = document.getElementById("message").value;
+            let password = document.getElementById("password").value;
+            let salt = document.getElementById("salt").value;
+            const result = EncryptionProcess(message, password, salt);
+            document.querySelector(".encryptioncontainer").innerHTML = `<p>Encrypted Data: ${result}</p>`;  
+        }
+
+        function decryptdata() {
+            let message = document.getElementById("message").value;
+            let password = document.getElementById("password").value;
+            let salt = document.getElementById("salt").value;
+            const result = DecryptionProcess(message, password, salt);
+            document.querySelector(".decryptioncontainer").innerHTML = `<p>Decrypted Data: ${result}</p>`;  
+        }
+
+    </script>
+</body>
+</html>

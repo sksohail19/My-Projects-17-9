@@ -1,0 +1,10 @@
+{
+    "name" : "ServiceNow",
+    "description" : "A cloud-based platform for IT service management and business automation.",
+    "features" : [
+      "Incident management",
+      "Workflow automation",
+      "Service catalog",
+      "Asset management"
+    ]
+  }

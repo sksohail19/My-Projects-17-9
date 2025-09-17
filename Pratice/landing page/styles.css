@@ -1,0 +1,196 @@
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 20px;
+    font-family: 'Courier New', Courier, monospace;
+    color: black;
+}
+  
+.navbar {
+    max-width: 100%;
+    display: flex;
+    flex-direction: cloumn;
+    align-items: center;
+    margin-left:50px;
+    margin-right: 50px;
+}
+  
+.navbar p{
+    width: 30%;
+    text-align: left;
+    font-size: 18px;
+    
+}
+
+.navbar a{
+    text-decoration: none;
+    color: black;
+    padding: 10px;
+}
+.navbar a:hover{
+    color: blue;
+}
+
+.links {
+    width: 70%;
+    text-align: right;
+    margin-right: 50px;
+}
+
+.links a{
+    padding: 10px;
+    text-decoration: none;
+    justify-items: space-evenly;
+}
+    
+.aboutus {
+    width: 90%;
+    display: flex;
+    margin: 150px 50px 50px 50px;
+    height: 100%;
+}
+
+.left {
+    max-width: 70%;
+    text-align: justify;
+}
+
+.coa {
+    display: flex;
+}
+
+.coa a {
+    text-decoration: none;
+    color: black;
+    padding: 10px;
+    border: 1px solid blue;
+    margin-right: 50px;
+    border-radius: 16px;
+}
+
+.right figure {
+    width: 50%;
+    margin-left: 50px;
+}
+
+.right figure img {
+    width: 150%;
+    height: 150%;
+}
+
+.right figure figcaption {
+    text-align: center;
+    padding-left: 100px;
+}
+  
+
+.services {
+    width: 90%;
+    display: flex;
+    flex-direction: column;
+    margin: 50px;
+    align-items: center;
+}
+
+.services p{
+    width: 30%;
+    text-align: center;
+    font-size: 18px;
+}
+
+.card:nth-child(odd) {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+    margin: 50px;
+    align-items: left;
+    align-content: left;
+}
+
+.card:nth-child(even) {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-evenly;
+    margin: 50px;
+    align-items: right;
+    align-content: right;
+}
+
+.card {
+    width: 90%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 50px;
+}
+.card p {
+    width: 30%;
+    text-align: center;
+    font-size: 18px;
+}
+.card img {
+    width: 30%;
+    height: 30%;
+}
+
+.customers {
+    width: 90%;
+    display: flex;
+    flex-direction: column;
+    margin: 50px;
+    align-items: center;
+}
+
+.customers p {
+    text-align: center;
+    font-size: 18px;
+    margin: 50px;
+}
+
+.customers a {
+    text-decoration: none;
+    color: black;
+    padding: 10px 20px;
+    border: 1px solid blue;
+    gap: 50px;
+    border-radius: 16px;
+    margin-right: 50px;
+}
+
+.customers a:hover {
+    color: blue;
+}
+
+.contact {
+    width: 90%;
+    display: flex;
+    flex-direction: column;
+    margin: 50px;
+    align-items: center;
+}
+
+.contact form {
+    width: 60%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 50px;
+    border: 1px solid blue;
+    padding: 50px;
+}
+
+.contact form input , textarea{
+    width: 100%;
+    margin: 10px;
+    padding: 10px;
+    border-radius: 16px;
+    border: 1px solid blue;
+    color: black;
+}
+
+
+footer {
+    text-align: center;
+}  

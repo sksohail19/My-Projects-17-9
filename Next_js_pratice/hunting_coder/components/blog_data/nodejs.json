@@ -1,0 +1,10 @@
+{
+    "name": "Node.js",
+    "description": "A JavaScript runtime built on Chrome's V8 engine for building scalable network applications.",
+    "features": [
+      "Event-driven architecture",
+      "Non-blocking I/O",
+      "NPM for package management",
+      "Cross-platform compatibility"
+    ]
+  }
